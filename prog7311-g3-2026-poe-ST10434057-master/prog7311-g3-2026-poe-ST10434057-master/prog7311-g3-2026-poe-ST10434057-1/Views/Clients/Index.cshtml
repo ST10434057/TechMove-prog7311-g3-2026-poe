@@ -1,0 +1,78 @@
+﻿@using prog7311_g3_2026_part2_ST10434057.Models
+@model IEnumerable<Client>
+
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Client Management</p>
+        <h1>Clients</h1>
+        <p class="page-description">
+            Store and manage TechMove Logistics client information before creating contracts.
+        </p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Create Client
+    </a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="card glms-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle glms-table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Contact Details</th>
+                        <th>Region</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@client.Name</strong>
+                            </td>
+                            <td>@client.ContactDetails</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    @client.Region
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="Delete"
+                                      asp-route-id="@client.Id"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Are you sure you want to delete this client? This only works if the client has no contracts.');">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon">🏢</div>
+        <h3>No clients yet</h3>
+        <p>Create your first logistics client before adding contracts.</p>
+        <a asp-action="Create" class="btn btn-primary">
+            Create Client
+        </a>
+    </div>
+}
