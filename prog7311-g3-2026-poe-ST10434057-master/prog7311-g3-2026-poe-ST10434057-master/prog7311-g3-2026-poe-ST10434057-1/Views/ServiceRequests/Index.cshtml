@@ -1,0 +1,56 @@
+@model IEnumerable<ServiceRequest>
+@{
+    ViewData["Title"] = "Service Requests";
+}
+
+<div class="page-title-row">
+    <div>
+        <p class="eyebrow dark">Service Request Processing</p>
+        <h1>Service Requests</h1>
+        <p class="text-muted">Create logistics requests against active contracts and record USD to ZAR conversion.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-lg">+ New Service Request</a>
+</div>
+
+<div class="content-card">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <h3>No service requests yet</h3>
+            <p>Create a request once a contract is signed and active.</p>
+            <a asp-action="Create" class="btn btn-primary">Create Service Request</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle modern-table">
+                <thead>
+                <tr>
+                    <th>Contract</th>
+                    <th>Client</th>
+                    <th>Description</th>
+                    <th>USD</th>
+                    <th>Rate</th>
+                    <th>ZAR</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>#@item.ContractId</td>
+                        <td><strong>@item.ClientName</strong></td>
+                        <td>@item.Description</td>
+                        <td>$@item.CostUsd.ToString("F2")</td>
+                        <td>@item.ExchangeRate.ToString("F4")</td>
+                        <td><strong>R @item.CostZar.ToString("F2")</strong></td>
+                        <td><span class="soft-badge">@item.Status</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

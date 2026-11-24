@@ -1,0 +1,96 @@
+@model prog7311_g3_2026_part2_ST10434057.Models.ViewModels.HomeDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="hero-panel">
+    <div>
+        <p class="eyebrow">Global Logistics Management System</p>
+        <h1>TechMove GLMS Dashboard</h1>
+        <p>
+            Manage clients, contracts, signed agreements and logistics service requests
+            through a modern MVC frontend connected to a secure Web API backend.
+        </p>
+
+        <div class="hero-actions">
+            <a asp-controller="Clients" asp-action="Create" class="btn btn-primary">
+                Create Client
+            </a>
+            <a asp-controller="Contracts" asp-action="Create" class="btn btn-outline-light">
+                Create Contract
+            </a>
+            <a asp-controller="ServiceRequests" asp-action="Create" class="btn btn-outline-light">
+                Create Service Request
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="dashboard-grid">
+    <div class="metric-card">
+        <span>Total Clients</span>
+        <strong>@Model.TotalClients</strong>
+        <small>Registered logistics clients</small>
+    </div>
+
+    <div class="metric-card">
+        <span>Total Contracts</span>
+        <strong>@Model.TotalContracts</strong>
+        <small>All freight contracts</small>
+    </div>
+
+    <div class="metric-card">
+        <span>Active Contracts</span>
+        <strong>@Model.ActiveContracts</strong>
+        <small>Ready for service requests</small>
+    </div>
+
+    <div class="metric-card">
+        <span>Draft Contracts</span>
+        <strong>@Model.DraftContracts</strong>
+        <small>Awaiting signing or activation</small>
+    </div>
+
+    <div class="metric-card">
+        <span>Service Requests</span>
+        <strong>@Model.ServiceRequests</strong>
+        <small>Logged logistics requests</small>
+    </div>
+
+    <div class="metric-card">
+        <span>Total ZAR Value</span>
+        <strong>R @Model.TotalZarValue.ToString("N2")</strong>
+        <small>Converted service request value</small>
+    </div>
+</div>
+
+<div class="process-card">
+    <h2>System Workflow</h2>
+
+    <div class="workflow">
+        <div>
+            <span>1</span>
+            <strong>Create Client</strong>
+            <p>Register the client company and region.</p>
+        </div>
+
+        <div>
+            <span>2</span>
+            <strong>Create Contract</strong>
+            <p>Attach a PDF agreement and select an SLA.</p>
+        </div>
+
+        <div>
+            <span>3</span>
+            <strong>Sign & Activate</strong>
+            <p>Signed contracts can be activated by the admin.</p>
+        </div>
+
+        <div>
+            <span>4</span>
+            <strong>Create Request</strong>
+            <p>Only active contracts can receive service requests.</p>
+        </div>
+    </div>
+</div>

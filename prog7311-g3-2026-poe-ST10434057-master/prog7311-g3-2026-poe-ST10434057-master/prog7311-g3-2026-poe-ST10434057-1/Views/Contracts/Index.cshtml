@@ -1,0 +1,107 @@
+@model ContractFilterViewModel
+@using prog7311_g3_2026_part2_ST10434057.Models
+
+@{
+    ViewData["Title"] = "Contracts";
+}
+
+<div class="page-title-row">
+    <div>
+        <p class="eyebrow dark">Contract Management Hub</p>
+        <h1>Contracts</h1>
+        <p class="text-muted">Track legal agreements, service levels, signatures and contract status.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-lg">+ New Contract</a>
+</div>
+
+<div class="content-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Start Date From</label>
+            <input asp-for="StartDateFrom" type="date" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Start Date To</label>
+            <input asp-for="StartDateTo" type="date" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<ContractStatus>()" class="form-select">
+                <option value="">All statuses</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="content-card">
+    @if (!Model.Results.Any())
+    {
+        <div class="empty-state">
+            <h3>No contracts found</h3>
+            <p>Create a contract after adding at least one client.</p>
+            <a asp-action="Create" class="btn btn-primary">Create Contract</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle modern-table">
+                <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Dates</th>
+                    <th>Status</th>
+                    <th>Signed</th>
+                    <th>Service Level</th>
+                    <th>Agreement</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Results)
+                {
+                    var statusClass = item.Status switch
+                    {
+                        ContractStatus.Active => "badge-active",
+                        ContractStatus.Draft => "badge-draft",
+                        ContractStatus.Expired => "badge-expired",
+                        ContractStatus.OnHold => "badge-hold",
+                        _ => "badge-draft"
+                    };
+
+                    <tr>
+                        <td><strong>@item.Client?.Name</strong></td>
+                        <td>
+                            <span>@item.StartDate.ToString("dd MMM yyyy")</span><br />
+                            <small class="text-muted">to @item.EndDate.ToString("dd MMM yyyy")</small>
+                        </td>
+                        <td><span class="status-badge @statusClass">@item.Status</span></td>
+                        <td>@(item.IsSignedByClient ? "Yes" : "No")</td>
+                        <td>@item.ServiceLevel</td>
+                        <td>
+                            @if (item.HasAgreement)
+                            {
+                                <a asp-action="DownloadAgreement" asp-route-id="@item.Id" class="link-action">Download</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">None</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Open</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
