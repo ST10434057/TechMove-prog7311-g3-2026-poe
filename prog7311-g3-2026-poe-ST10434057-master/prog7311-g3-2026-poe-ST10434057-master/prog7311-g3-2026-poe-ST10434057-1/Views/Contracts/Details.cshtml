@@ -1,0 +1,151 @@
+@model Contract
+@using prog7311_g3_2026_part2_ST10434057.Models
+
+@{
+    ViewData["Title"] = $"Contract #{Model.Id}";
+    var statusClass = Model.Status switch
+    {
+        ContractStatus.Active => "badge-active",
+        ContractStatus.Draft => "badge-draft",
+        ContractStatus.Expired => "badge-expired",
+        ContractStatus.OnHold => "badge-hold",
+        _ => "badge-draft"
+    };
+}
+
+<div class="page-title-row">
+    <div>
+        <p class="eyebrow dark">Contract Details</p>
+        <h1>Contract #@Model.Id</h1>
+        <p class="text-muted">Review the agreement, signature state and linked service requests.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to Contracts</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <h3>@Model.Client?.Name</h3>
+                    <p class="text-muted mb-0">@Model.ServiceLevel service level</p>
+                </div>
+                <span class="status-badge @statusClass">@Model.Status</span>
+            </div>
+
+            <div class="detail-grid">
+                <div>
+                    <span>Start Date</span>
+                    <strong>@Model.StartDate.ToString("dd MMM yyyy")</strong>
+                </div>
+                <div>
+                    <span>End Date</span>
+                    <strong>@Model.EndDate.ToString("dd MMM yyyy")</strong>
+                </div>
+                <div>
+                    <span>Signed</span>
+                    <strong>@(Model.IsSignedByClient ? "Yes" : "No")</strong>
+                </div>
+                <div>
+                    <span>Signed By</span>
+                    <strong>@(Model.SignedByName ?? "Not signed yet")</strong>
+                </div>
+                <div>
+                    <span>Signed At</span>
+                    <strong>@(Model.SignedAt?.ToString("dd MMM yyyy HH:mm") ?? "Not signed yet")</strong>
+                </div>
+                <div>
+                    <span>Agreement</span>
+                    @if (Model.HasAgreement)
+                    {
+                        <a asp-action="DownloadAgreement" asp-route-id="@Model.Id" class="link-action">Download PDF</a>
+                    }
+                    else
+                    {
+                        <strong>None</strong>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card mt-4">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Linked Work</p>
+                    <h3>Service Requests</h3>
+                </div>
+                <a asp-controller="ServiceRequests" asp-action="Create" class="btn btn-primary">Create Request</a>
+            </div>
+
+            @if (!Model.ServiceRequests.Any())
+            {
+                <div class="empty-state small-empty">
+                    <p>No service requests are linked to this contract yet.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle modern-table">
+                        <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>USD</th>
+                            <th>Rate</th>
+                            <th>ZAR</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in Model.ServiceRequests)
+                        {
+                            <tr>
+                                <td>@item.Description</td>
+                                <td>$@item.CostUsd.ToString("F2")</td>
+                                <td>@item.ExchangeRate.ToString("F4")</td>
+                                <td>R @item.CostZar.ToString("F2")</td>
+                                <td><span class="soft-badge">@item.Status</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="content-card sticky-actions">
+            <p class="eyebrow dark">Workflow Actions</p>
+            <h4>Contract Workflow</h4>
+            <p class="text-muted">A contract should be signed before it is activated. Service requests should only be created against active contracts.</p>
+
+            <div class="d-grid gap-2">
+                @if (!Model.IsSignedByClient)
+                {
+                    <a asp-action="Sign" asp-route-id="@Model.Id" class="btn btn-warning">Client Sign Contract</a>
+                }
+
+                @if (Model.Status == ContractStatus.Draft)
+                {
+                    <form asp-action="Activate" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-success w-100">Admin Activate Contract</button>
+                    </form>
+                }
+
+                <form asp-action="ChangeStatus" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <label class="form-label mt-2">Change Status</label>
+                    <select name="status" class="form-select mb-2">
+                        <option value="Draft">Draft</option>
+                        <option value="Active">Active</option>
+                        <option value="OnHold">On Hold</option>
+                        <option value="Expired">Expired</option>
+                    </select>
+                    <button type="submit" class="btn btn-outline-secondary w-100">Update Status</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
