@@ -1,0 +1,43 @@
+@model Client
+@{
+    ViewData["Title"] = "Create Client";
+}
+
+<div class="page-title-row">
+    <div>
+        <p class="eyebrow dark">New Client</p>
+        <h1>Create Client</h1>
+        <p class="text-muted">Add a TechMove customer so contracts can be linked to them.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to Clients</a>
+</div>
+
+<div class="form-card">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Client Name</label>
+            <input asp-for="Name" class="form-control form-control-lg" placeholder="e.g. Global Freight SA" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ContactDetails" class="form-label">Contact Details</label>
+            <input asp-for="ContactDetails" class="form-control form-control-lg" placeholder="e.g. contact@globalfreight.co.za" />
+            <span asp-validation-for="ContactDetails" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Region" class="form-label">Region</label>
+            <input asp-for="Region" class="form-control form-control-lg" placeholder="e.g. Western Cape" />
+            <span asp-validation-for="Region" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Save Client</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
